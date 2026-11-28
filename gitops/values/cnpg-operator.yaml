@@ -1,0 +1,8 @@
+# CloudNativePG operator (chart 0.29.2, operator 1.30.2).
+# Chart defaults are fine; only keep resource usage small for a laptop.
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
