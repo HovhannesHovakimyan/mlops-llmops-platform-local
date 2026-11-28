@@ -1,0 +1,61 @@
+# MLflow tracking server (community-charts/mlflow 1.11.7, MLflow 3.16.0).
+# Metadata → PostgreSQL (CloudNativePG, mlflow-db); artifacts → SeaweedFS (s3://mlflow).
+# Bundled Bitnami postgresql/mysql and minio subcharts stay disabled (chart defaults).
+
+backendStore:
+  databaseConnectionCheck: true   # init container waits for Postgres
+  databaseMigration: true         # init container runs MLflow's schema migrations
+  postgres:
+    enabled: true
+    host: mlflow-db-rw            # CNPG service that always points at the primary
+    port: 5432
+    database: mlflow
+  # Username/password come from the CNPG-generated Secret; nothing in Git.
+  existingDatabaseSecret:
+    name: mlflow-db-app
+    usernameKey: username
+    passwordKey: password
+
+artifactRoot:
+  # Clients upload/download artifacts through the MLflow server, so laptops,
+  # CI, and training jobs need only the MLflow URL, not S3 credentials.
+  proxiedArtifactStorage: true
+  s3:
+    enabled: true
+    bucket: mlflow
+    # Local-only SeaweedFS keys (see README credentials note).
+    awsAccessKeyId: seaweedadmin
+    awsSecretAccessKey: seaweedadmin-local-secret
+
+extraEnvVars:
+  MLFLOW_S3_ENDPOINT_URL: http://seaweedfs-all-in-one.storage.svc.cluster.local:8333
+  AWS_DEFAULT_REGION: us-east-1
+
+# Must be fixed under ArgoCD: otherwise the chart generates a random key via
+# Helm `lookup`, which ArgoCD can't run, so it would change on every sync.
+flaskServerSecretKey: mlflow-local-flask-secret
+
+ingress:
+  enabled: true
+  className: traefik
+  hosts:
+    - host: mlflow.localhost      # http://mlflow.localhost:8080
+      paths:
+        - path: /
+          pathType: Prefix
+
+# MLflow 3 rejects requests whose Host header isn't allowed. Browsers send the
+# port (mlflow.localhost:8080); in-cluster clients use the Service DNS name.
+serverAllowedHosts:
+  - "mlflow.localhost:*"
+  - "mlflow.mlflow.svc.cluster.local"
+  - "mlflow.mlflow.svc.cluster.local:*"
+corsAllowedOrigins:
+  - "http://mlflow.localhost:8080"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    memory: 1Gi
