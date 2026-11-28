@@ -1,0 +1,36 @@
+# Data pipeline: ingest → validate (quality gate) → prepare.
+# Run from ml/: `dvc repro`. Stages are skipped when their deps/params are unchanged.
+stages:
+  ingest:
+    cmd: uv run python -m mlp.ingest
+    deps:
+      - src/mlp/ingest.py
+    params:
+      - ingest
+    outs:
+      - data/raw/electricity.arff
+
+  validate:
+    cmd: uv run python -m mlp.validate
+    deps:
+      - data/raw/electricity.arff
+      - src/mlp/schema.py
+      - src/mlp/validate.py
+      - src/mlp/io.py
+    params:
+      - validate
+    metrics:
+      - reports/validation.json:
+          cache: false   # small JSON, committed to Git so `dvc metrics show` works anywhere
+
+  prepare:
+    cmd: uv run python -m mlp.prepare
+    deps:
+      - data/raw/electricity.arff
+      - reports/validation.json   # runs only after a passing validate
+      - src/mlp/prepare.py
+      - src/mlp/io.py
+    params:
+      - prepare
+    outs:
+      - data/prepared
