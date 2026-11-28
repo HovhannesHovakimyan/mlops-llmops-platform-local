@@ -1,0 +1,50 @@
+# SeaweedFS (chart 4.55.0) — S3-compatible object storage for DVC and MLflow.
+# Single-pod "all-in-one" mode (master + volume + filer + S3 in one Deployment),
+# sized for a laptop.
+
+# Disable the separately deployed components; all-in-one runs them in one pod.
+master:
+  enabled: false
+volume:
+  enabled: false
+filer:
+  enabled: false
+
+allInOne:
+  enabled: true
+  s3:
+    enabled: true
+    enableAuth: true
+    # Created by a post-sync Job (Helm post-install hook → ArgoCD PostSync).
+    createBuckets:
+      - name: dvc
+      - name: mlflow
+  data:
+    type: persistentVolumeClaim
+    storageClass: local-path   # k3s built-in provisioner
+    size: 10Gi
+  # Default anti-affinity is meant for multi-replica; not needed for one pod.
+  affinity: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+s3:
+  enableAuth: true
+  # Explicit keys are required under ArgoCD: without them the chart generates
+  # random keys via Helm `lookup`, which ArgoCD can't run, so they'd change on
+  # every sync. Local-only credentials — see README note.
+  credentials:
+    admin:
+      accessKey: seaweedadmin
+      secretKey: seaweedadmin-local-secret
+    read:
+      accessKey: seaweedread
+      secretKey: seaweedread-local-secret
+  ingress:
+    enabled: true
+    className: traefik
+    host: s3.localhost   # http://s3.localhost:8080

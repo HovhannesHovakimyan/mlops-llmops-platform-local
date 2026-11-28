@@ -56,7 +56,7 @@ monitoring/   Drift jobs, alert rules, dashboards
 | kubectl | v1.37.2        |
 | helm    | v4.3.1         |
 | argocd  | v3.6.0         |
-| argo-cd chart | 10.14.0  |
+| argo-cd chart | 10.20.0  |
 | uv      | 0.13.7         |
 | dvc     | 3.67.1         |
 | gh      | 2.103.3        |
@@ -92,7 +92,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/   # 404 from Tra
 # 5. Install ArgoCD (the only manual Helm install; everything else is GitOps)
 helm repo add argo https://argoproj.github.io/argo-helm && helm repo update
 helm upgrade --install argocd argo/argo-cd -n argocd --create-namespace \
-  --version 10.14.0 -f infra/helm-values/argocd.yaml --wait
+  --version 10.20.0 -f infra/helm-values/argocd.yaml --wait
 
 # 6. Log in (UI: http://argocd.localhost:8080, user admin / password admin — local only)
 argocd login argocd.localhost:8080 --plaintext --grpc-web --username admin
