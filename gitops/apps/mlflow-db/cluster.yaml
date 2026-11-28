@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/postgresql.cnpg.io/cluster_v1.json
 # Postgres for MLflow's backend store, managed by CloudNativePG.
 # Lives in the mlflow namespace because MLflow reads the generated
 # credentials Secret (mlflow-db-app), and Secrets can't be read across namespaces.
