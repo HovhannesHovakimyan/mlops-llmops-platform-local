@@ -1,6 +1,6 @@
 # mlops-llmops-platform-local
 
-End-to-end MLOps → LLMOps platform running locally on k3d + Podman: DVC/MinIO data
+End-to-end MLOps → LLMOps platform running locally on k3d + Podman: DVC/SeaweedFS data
 versioning, MLflow registry with champion/candidate gating, GitOps via ArgoCD, and
 drift-triggered retraining. Later extended with vLLM serving and LLM eval pipelines.
 
@@ -23,10 +23,11 @@ _Diagram coming with M1–M5._
 |---------------------|---------------------------------------|
 | Cluster             | k3d (k3s in Podman)                   |
 | GitOps              | ArgoCD                                |
-| Object storage      | MinIO (S3-compatible)                 |
+| Object storage      | SeaweedFS (S3-compatible)             |
+| Database            | PostgreSQL via CloudNativePG          |
 | Data versioning     | DVC                                   |
 | Data validation     | Pydantic, Great Expectations          |
-| Experiment tracking | MLflow (Postgres + MinIO)             |
+| Experiment tracking | MLflow (PostgreSQL + SeaweedFS)       |
 | CI/CD               | GitHub Actions (hosted + self-hosted) |
 | Serving             | FastAPI, Argo Rollouts                |
 | Monitoring          | Prometheus, Grafana, Evidently        |
@@ -136,7 +137,10 @@ _More steps added as each milestone lands._
   - [x] 1a – ArgoCD installed via Helm, ingress, admin login
   - [x] 1b – Declarative repo connection + app-of-apps root
   - [x] 1c – Smoke-test app (sync, self-heal, prune)
-- [ ] Step 2 – Platform services via ArgoCD (MinIO, Postgres, MLflow)
+- [ ] Step 2 – Platform services via ArgoCD
+  - [x] 2a – Object storage (SeaweedFS)
+  - [x] 2b – PostgreSQL (CloudNativePG)
+  - [ ] 2c – MLflow tracking server
 - [ ] M1 – Data versioning + validation gate
 - [ ] M2 – Training + MLflow registry (`@candidate`)
 - [ ] M3 – CI quality gate (`@champion` promotion)
