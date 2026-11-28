@@ -1,0 +1,80 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: uv run python -m mlp.ingest
+    deps:
+    - path: src/mlp/ingest.py
+      hash: md5
+      md5: a761e9987233d22d16ad5650300b358e
+      size: 758
+    params:
+      params.yaml:
+        ingest:
+          url: https://openml.org/data/v1/download/2419/electricity.arff
+          md5: 8ca97867d960ae029ae3a9ac2c923d34
+    outs:
+    - path: data/raw/electricity.arff
+      hash: md5
+      md5: 8ca97867d960ae029ae3a9ac2c923d34
+      size: 3092013
+  validate:
+    cmd: uv run python -m mlp.validate
+    deps:
+    - path: data/raw/electricity.arff
+      hash: md5
+      md5: 8ca97867d960ae029ae3a9ac2c923d34
+      size: 3092013
+    - path: src/mlp/io.py
+      hash: md5
+      md5: e874a59a1630f84f9aaedcb865b616f0
+      size: 702
+    - path: src/mlp/schema.py
+      hash: md5
+      md5: c483a55091a27c704179967133cdebf6
+      size: 1819
+    - path: src/mlp/validate.py
+      hash: md5
+      md5: 553359bece42cef9ad77939af4c449ec
+      size: 1587
+    params:
+      params.yaml:
+        validate:
+          min_rows: 40000
+          min_up_fraction: 0.3
+          max_up_fraction: 0.7
+    outs:
+    - path: reports/validation.json
+      hash: md5
+      md5: e96488b4b8b955a66c0b8ff531059f87
+      size: 81
+  prepare:
+    cmd: uv run python -m mlp.prepare
+    deps:
+    - path: data/raw/electricity.arff
+      hash: md5
+      md5: 8ca97867d960ae029ae3a9ac2c923d34
+      size: 3092013
+    - path: reports/validation.json
+      hash: md5
+      md5: e96488b4b8b955a66c0b8ff531059f87
+      size: 81
+    - path: src/mlp/io.py
+      hash: md5
+      md5: e874a59a1630f84f9aaedcb865b616f0
+      size: 702
+    - path: src/mlp/prepare.py
+      hash: md5
+      md5: e62b98919064085f52f421cb6044be85
+      size: 1302
+    params:
+      params.yaml:
+        prepare:
+          train_fraction: 0.6
+          holdout_fraction: 0.1
+          batch_rows: 336
+    outs:
+    - path: data/prepared
+      hash: md5
+      md5: cd3951730f115e1e2c62ff50657d8426.dir
+      size: 860443
+      nfiles: 3

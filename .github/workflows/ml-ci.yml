@@ -1,0 +1,28 @@
+name: ml-ci
+
+on:
+  pull_request:
+    paths: ["ml/**", ".dvc/**", ".github/workflows/ml-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["ml/**", ".dvc/**", ".github/workflows/ml-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # GitHub-hosted runner: no access to the local cluster or S3, by design.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0   # no moving major tags after v7: pin the exact release
+      - name: Install dependencies (from uv.lock)
+        run: uv sync --locked
+      - name: Unit tests (data contract)
+        run: uv run pytest -v
+      - name: Pipeline definition parses
+        run: uv run dvc dag

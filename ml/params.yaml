@@ -1,0 +1,17 @@
+ingest:
+  # OpenML dataset 151 "electricity" (licence: Public). MD5 published by OpenML.
+  url: https://openml.org/data/v1/download/2419/electricity.arff
+  md5: 8ca97867d960ae029ae3a9ac2c923d34
+
+validate:
+  min_rows: 40000
+  # Fraction of class == UP must stay inside this band (catches a corrupted target).
+  min_up_fraction: 0.30
+  max_up_fraction: 0.70
+
+prepare:
+  # Time-ordered split (row order is time). The rest after train+holdout is "stream".
+  train_fraction: 0.60
+  holdout_fraction: 0.10
+  # Stream batch size for drift simulation in M5: 48 half-hour periods x 7 days.
+  batch_rows: 336
