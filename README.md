@@ -146,6 +146,27 @@ k3d cluster delete mlops-llmops-platform-local      # registry and its images ar
 k3d cluster create --config infra/k3d/cluster.yaml
 ```
 
+## Data pipeline (M1)
+
+Run from `ml/`. DVC stores data in `s3://dvc` on SeaweedFS.
+
+```bash
+cd ml
+uv sync                                             # Python 3.12 env from uv.lock
+
+# One-time per clone: local S3 endpoint (untracked .dvc/config.local)
+uv run dvc remote modify --local storage endpointurl http://s3.localhost:8080
+
+# S3 credentials for DVC (local-only keys, see credentials note above)
+export AWS_ACCESS_KEY_ID=seaweedadmin AWS_SECRET_ACCESS_KEY=seaweedadmin-local-secret AWS_DEFAULT_REGION=us-east-1
+
+uv run dvc pull            # fetch data matching dvc.lock (or skip and rebuild with repro)
+uv run dvc repro           # ingest → validate (gate) → prepare; unchanged stages are skipped
+uv run dvc metrics show    # validation report
+uv run dvc push            # upload new data versions after a repro
+uv run pytest              # data contract unit tests (also run in CI)
+```
+
 _More steps added as each milestone lands._
 
 ## Roadmap
@@ -159,7 +180,7 @@ _More steps added as each milestone lands._
   - [x] 2a – Object storage (SeaweedFS)
   - [x] 2b – PostgreSQL (CloudNativePG)
   - [x] 2c – MLflow tracking server
-- [ ] M1 – Data versioning + validation gate
+- [x] M1 – Data versioning + validation gate
 - [ ] M2 – Training + MLflow registry (`@candidate`)
 - [ ] M3 – CI quality gate (`@champion` promotion)
 - [ ] M4 – Serving via GitOps + canary rollout
