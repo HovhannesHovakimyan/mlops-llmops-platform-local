@@ -50,6 +50,14 @@ options:
   k3d:
     wait: true
     timeout: "180s"
+  k3s:
+    extraArgs:
+      # Under Podman, k3d node containers get new IPs on `k3d cluster stop/start`.
+      # k3s's network policy controller then looks for the old node IP, exits, and
+      # agents crash-loop. NetworkPolicies aren't used here, so disable it.
+      - arg: --disable-network-policy
+        nodeFilters:
+          - server:*
   kubeconfig:
     updateDefaultKubeconfig: true
     switchCurrentContext: true

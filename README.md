@@ -97,13 +97,21 @@ helm upgrade --install argocd argo/argo-cd -n argocd --create-namespace \
   --version 10.20.0 -f infra/helm-values/argocd.yaml --wait
 
 # 6. Log in (UI: http://argocd.localhost:8080, user admin / password admin — local only)
-argocd login argocd.localhost:8080 --plaintext --grpc-web --username admin
+argocd login argocd.localhost:8080 --plaintext --grpc-web --skip-test-tls --username admin
 
 # 7. Bootstrap GitOps (repo connection + root app; everything else comes from Git)
 kubectl apply -f gitops/bootstrap/repo-secret.yaml
 kubectl apply -f gitops/bootstrap/root.yaml
-argocd app list                                     # root: Synced / Healthy
+argocd app list      # root, seaweedfs, cnpg-operator, mlflow-db, mlflow: Synced / Healthy
 ```
+
+Service URLs:
+
+| Service | URL | Client setup |
+|---------|-----|--------------|
+| ArgoCD UI | http://argocd.localhost:8080 | `argocd login argocd.localhost:8080 --plaintext --grpc-web --skip-test-tls` |
+| MLflow UI / API | http://mlflow.localhost:8080 | `export MLFLOW_TRACKING_URI=http://mlflow.localhost:8080` (no S3 keys needed) |
+| S3 (SeaweedFS) | http://s3.localhost:8080 | `export AWS_ENDPOINT_URL=http://s3.localhost:8080` + S3 keys below |
 
 > **Note:** Credentials below are committed in plain sight purely for convenience,
 > since this is a public, localhost-only learning project. Never do this in a real
@@ -112,7 +120,7 @@ argocd app list                                     # root: Synced / Healthy
 > | Service | Credentials | Defined in |
 > |---------|-------------|------------|
 > | ArgoCD admin | `admin` / `admin` (bcrypt hash) | `infra/helm-values/argocd.yaml` |
-> | S3 admin (SeaweedFS) | `seaweedadmin` / `seaweedadmin-local-secret` | `gitops/values/seaweedfs.yaml` |
+> | S3 admin (SeaweedFS) | `seaweedadmin` / `seaweedadmin-local-secret` | `gitops/values/seaweedfs.yaml`, `gitops/values/mlflow.yaml` |
 > | S3 read-only (SeaweedFS) | `seaweedread` / `seaweedread-local-secret` | `gitops/values/seaweedfs.yaml` |
 
 Registry addressing:
@@ -122,7 +130,16 @@ Registry addressing:
 | Mac (`podman push`)  | `localhost:5001/<image>` (add `--tls-verify=false`) |
 | Pods in the cluster  | `k3d-registry.localhost:5001/<image>`  |
 
-Tear down / rebuild:
+Stop / start (keeps all data; apps recover by themselves in ~1–2 min):
+
+```bash
+k3d cluster stop mlops-llmops-platform-local
+k3d cluster start mlops-llmops-platform-local
+podman start k3d-registry.localhost                 # only if the registry is stopped
+argocd app list                                     # all Synced / Healthy
+```
+
+Tear down / rebuild (deletes all data; then repeat Quickstart steps 5–7):
 
 ```bash
 k3d cluster delete mlops-llmops-platform-local      # registry and its images are kept
@@ -138,10 +155,10 @@ _More steps added as each milestone lands._
   - [x] 1a – ArgoCD installed via Helm, ingress, admin login
   - [x] 1b – Declarative repo connection + app-of-apps root
   - [x] 1c – Smoke-test app (sync, self-heal, prune)
-- [ ] Step 2 – Platform services via ArgoCD
+- [x] Step 2 – Platform services via ArgoCD
   - [x] 2a – Object storage (SeaweedFS)
   - [x] 2b – PostgreSQL (CloudNativePG)
-  - [ ] 2c – MLflow tracking server
+  - [x] 2c – MLflow tracking server
 - [ ] M1 – Data versioning + validation gate
 - [ ] M2 – Training + MLflow registry (`@candidate`)
 - [ ] M3 – CI quality gate (`@champion` promotion)
