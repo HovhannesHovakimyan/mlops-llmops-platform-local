@@ -57,14 +57,15 @@ serverAllowedHosts:
 corsAllowedOrigins:
   - "http://mlflow.localhost:8080"
 
-# MLflow 3 defaults to 4 uvicorn workers, each loading all of MLflow; that
-# exceeded a 1Gi limit (OOMKilled). Two workers are plenty for one user.
+# MLflow 3 defaults to 4 uvicorn workers, each loading all of MLflow.
+# Two workers are plenty for one user.
 extraArgs:
   workers: "2"
 
+# Measured ~540Mi steady state (2 workers, job execution off); 1Gi = ~2x headroom.
 resources:
   requests:
     cpu: 100m
     memory: 512Mi
   limits:
-    memory: 2Gi
+    memory: 1Gi
