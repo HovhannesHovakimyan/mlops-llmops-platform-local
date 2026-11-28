@@ -103,9 +103,15 @@ kubectl apply -f gitops/bootstrap/root.yaml
 argocd app list                                     # root: Synced / Healthy
 ```
 
-> **Note:** The ArgoCD admin password is set to `admin` (bcrypt hash in
-> `infra/helm-values/argocd.yaml`) purely for convenience, since this is a public,
-> localhost-only learning project. Never do this in a real environment.
+> **Note:** Credentials below are committed in plain sight purely for convenience,
+> since this is a public, localhost-only learning project. Never do this in a real
+> environment.
+>
+> | Service | Credentials | Defined in |
+> |---------|-------------|------------|
+> | ArgoCD admin | `admin` / `admin` (bcrypt hash) | `infra/helm-values/argocd.yaml` |
+> | S3 admin (SeaweedFS) | `seaweedadmin` / `seaweedadmin-local-secret` | `gitops/values/seaweedfs.yaml` |
+> | S3 read-only (SeaweedFS) | `seaweedread` / `seaweedread-local-secret` | `gitops/values/seaweedfs.yaml` |
 
 Registry addressing:
 
