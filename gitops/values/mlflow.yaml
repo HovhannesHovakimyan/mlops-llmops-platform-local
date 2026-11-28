@@ -30,6 +30,10 @@ artifactRoot:
 extraEnvVars:
   MLFLOW_S3_ENDPOINT_URL: http://seaweedfs-all-in-one.storage.svc.cluster.local:8333
   AWS_DEFAULT_REGION: us-east-1
+  # MLflow 3 server-side job runner (UI-triggered GenAI scorers/optimization)
+  # starts ~10 extra processes at ~225 MiB each. Not needed for tracking or the
+  # model registry; revisit in Layer 3 if UI-run GenAI jobs are wanted.
+  MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
 
 # Must be fixed under ArgoCD: otherwise the chart generates a random key via
 # Helm `lookup`, which ArgoCD can't run, so it would change on every sync.
