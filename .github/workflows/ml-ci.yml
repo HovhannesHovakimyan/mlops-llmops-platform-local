@@ -1,8 +1,9 @@
 name: ml-ci
 
 on:
+  # No paths filter on pull_request: `test` is a required check on main, and a
+  # filtered-out workflow never reports, which would block docs-only PRs forever.
   pull_request:
-    paths: ["ml/**", ".dvc/**", ".github/workflows/ml-ci.yml"]
   push:
     branches: [main]
     paths: ["ml/**", ".dvc/**", ".github/workflows/ml-ci.yml"]
